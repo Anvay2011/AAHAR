@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 80" fill="none">
+  <defs>
+    <linearGradient id="aahar-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3dc9a8" />
+      <stop offset="50%" stop-color="#4f9cf9" />
+      <stop offset="100%" stop-color="#1f6fd6" />
+    </linearGradient>
+    <linearGradient id="probe-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e9eff2" />
+      <stop offset="70%" stop-color="#8b9ca6" />
+      <stop offset="100%" stop-color="#3dc9a8" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Emblem Mark (Left) -->
+  <g transform="translate(6, 6)">
+    <!-- Shield / Vessel Outer Hull -->
+    <path d="M 34 2 C 54 2, 66 14, 66 32 C 66 50, 48 64, 34 67 C 20 64, 2 50, 2 32 C 2 14, 14 2, 34 2 Z" 
+          fill="#0a151b" stroke="url(#aahar-grad)" stroke-width="2.5" />
+    
+    <!-- Depth Waves (Radar / Pulse from within core) -->
+    <path d="M 18 36 C 24 44, 44 44, 50 36" stroke="#3dc9a8" stroke-width="1.8" stroke-linecap="round" opacity="0.4" />
+    <path d="M 22 43 C 27 49, 41 49, 46 43" stroke="#3dc9a8" stroke-width="1.8" stroke-linecap="round" opacity="0.75" />
+    <path d="M 27 50 C 30 53, 38 53, 41 50" stroke="#3dc9a8" stroke-width="2" stroke-linecap="round" filter="url(#glow)" />
+
+    <!-- 316L Food-Grade Insertion Probe Shaft -->
+    <rect x="32" y="10" width="4" height="38" rx="2" fill="url(#probe-grad)" />
+    <!-- Sensing Ring Electrodes -->
+    <rect x="31" y="32" width="6" height="2" rx="0.8" fill="#3dc9a8" />
+    <rect x="31" y="38" width="6" height="2" rx="0.8" fill="#4f9cf9" />
+    <!-- Probe Tip Cone (Internal measurement point) -->
+    <polygon points="32,48 36,48 34,54" fill="#3dc9a8" />
+
+    <!-- Core Freshness Sparkle / Pulse -->
+    <circle cx="34" cy="54" r="2.2" fill="#e9eff2" filter="url(#glow)" />
+  </g>
+
+  <!-- Typographic Mark (Right) -->
+  <text x="88" y="36" fill="#e9eff2" font-family="'Archivo', system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.03em">AAHAR</text>
+  <rect x="206" y="18" width="1" height="22" fill="#24383f" />
+  <text x="218" y="27" fill="#3dc9a8" font-family="'Archivo', system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" text-transform="uppercase">FOOD SAFETY VERIFIED</text>
+  <text x="218" y="40" fill="#a8bcc6" font-family="'Archivo', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.01em">Automated Alert for Hygiene &amp; Adulteration Risk</text>
+  
+  <text x="88" y="59" fill="#8b9ca6" font-family="'Archivo', system-ui, -apple-system, sans-serif" font-size="12" font-style="italic" font-weight="500">Freshness at your fingertips</text>
+</svg>
