@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAHAR V2 probe</title>
+<style>
+:root{--bg:#0d161b;--raised:#15232b;--high:#1d2f39;--sunk:#050b0e;--tx:#e9eff2;--tx2:#a8bcc6;--tx3:#8b9ca6;
+--accent:#4f9cf9;--ok:#3dc9a8;--flag:#f0883e;--line:#2a3f4b;--r:4px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk)}
+header h1{font-size:17px;margin:0 auto 0 0;font-weight:650;letter-spacing:.02em}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+section{background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+section.wide{grid-column:1/-1}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--tx3);margin:0 0 10px;font-weight:600}
+button{background:var(--high);color:var(--tx);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:650}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{background:var(--sunk);color:var(--tx);border:1px solid var(--line);border-radius:var(--r);padding:8px;font:inherit;width:100%;min-width:0}
+label{display:block;font-size:12px;color:var(--tx2);margin:8px 0 3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 90px}
+.vals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.val{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.val b{display:block;font:500 26px/1.1 ui-monospace,"IBM Plex Mono",Menlo,Consolas,monospace}
+.val span{font-size:12px;color:var(--tx3)}
+.val small{display:block;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--tx2);margin-top:3px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--tx2)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.flag{color:var(--flag);border-color:var(--flag)}
+.note{font-size:12px;color:var(--tx3);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--tx3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.scroll{overflow-x:auto}
+pre{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:8px;margin:8px 0 0;height:150px;overflow:auto;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--tx2);white-space:pre-wrap;word-break:break-all}
+canvas{width:100%;height:190px;display:block;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r)}
+</style>
+</head>
+<body>
+<header>
+  <h1>AAHAR V2 probe</h1>
+  <span id="status" class="pill">Not connected</span>
+  <button id="btnUsb">Connect USB</button>
+  <button id="btnBle">Connect Bluetooth</button>
+</header>
+<main>
+  <section>
+    <h2>Live reading</h2>
+    <div class="vals">
+      <div class="val"><span>Temperature</span><b id="vT">--</b><small>°C</small></div>
+      <div class="val"><span>pH</span><b id="vPh">--</b><small id="dPh">&nbsp;</small></div>
+      <div class="val"><span>Conductivity at 25 °C</span><b id="vMs">--</b><small id="dMs">mS/cm</small></div>
+      <div class="val"><span>4-pin resistance</span><b id="vR">--</b><small>Ω</small></div>
+    </div>
+    <p style="margin:10px 0 0"><span id="verdict" class="pill">No baseline</span> <span id="flags" class="pill" hidden></span></p>
+    <div class="row" style="margin-top:10px">
+      <button id="btnRead" disabled>Read once</button>
+      <button id="btnStream" disabled>Start live (5 s)</button>
+      <button id="btnBase" disabled>Set baseline</button>
+    </div>
+    <p class="note">The verdict compares this reading with the baseline taken when the batch was cooked. Thresholds are placeholders until your own tests set them. The device flags deviation; it does not certify food as safe.</p>
+  </section>
+
+  <section>
+    <h2>Capture a record</h2>
+    <div class="row">
+      <div><label for="inVessel">Vessel</label><input id="inVessel" value="V1" maxlength="24"></div>
+      <div><label for="inBatch">Batch</label><input id="inBatch" value="batch-1" maxlength="32"></div>
+      <div><label for="inDepth">Depth (mm)</label><input id="inDepth" type="number" value="100" min="0" max="200" step="10"></div>
+    </div>
+    <label for="inPhoto">Photograph (optional; its SHA-256 goes into the device record)</label>
+    <input id="inPhoto" type="file" accept="image/*" capture="environment">
+    <div class="row" style="margin-top:10px">
+      <button id="btnCapture" class="primary" disabled>Capture</button>
+      <button id="btnVerify" disabled>Verify device log</button>
+      <button id="btnExport">Export session</button>
+    </div>
+    <p id="chainMsg" class="note">Insert to the depth mark on the shaft, wait for pH to settle, then capture.</p>
+  </section>
+
+  <section>
+    <h2>Deviation thresholds (provisional)</h2>
+    <div class="row">
+      <div><label for="thPh">pH drop ≥</label><input id="thPh" type="number" value="0.3" step="0.05" min="0"></div>
+      <div><label for="thMs">Conductivity change ≥ (%)</label><input id="thMs" type="number" value="10" step="1" min="0"></div>
+    </div>
+    <h2 style="margin-top:16px">Calibration</h2>
+    <div class="row">
+      <div><label for="calMid">Buffer 1 pH</label><input id="calMid" type="number" value="6.86" step="0.01"></div>
+      <button id="btnCalMid" disabled>Cal pH mid</button>
+    </div>
+    <div class="row">
+      <div><label for="calLow">Buffer 2 pH</label><input id="calLow" type="number" value="4.01" step="0.01"></div>
+      <button id="btnCalLow" disabled>Cal pH low</button>
+    </div>
+    <div class="row">
+      <div><label for="calR">Dummy cell (Ω)</label><input id="calR" type="number" value="100" step="0.1"></div>
+      <button id="btnCalR" disabled>Cal resistance</button>
+    </div>
+    <div class="row">
+      <div><label for="calK">Salt standard (mS/cm at 25 °C)</label><input id="calK" type="number" value="10.67" step="0.01"></div>
+      <button id="btnCalK" disabled>Cal cell constant</button>
+    </div>
+  </section>
+
+  <section class="wide">
+    <h2>Trend this session</h2>
+    <canvas id="chart" width="1040" height="190"></canvas>
+    <p class="note"><span style="color:var(--accent)">■</span> pH (left axis) &nbsp; <span style="color:var(--ok)">■</span> conductivity at 25 °C, mS/cm (right axis)</p>
+  </section>
+
+  <section class="wide">
+    <h2>Captured records</h2>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Vessel</th><th>Batch</th><th>Depth</th><th>°C</th><th>pH</th><th>mS/cm 25</th><th>Photo</th><th>Hash</th></tr></thead><tbody id="recs"></tbody></table></div>
+  </section>
+
+  <section class="wide">
+    <h2>Console</h2>
+    <div class="row"><input id="cmd" placeholder="command, e.g. info or help" autocomplete="off"><button id="btnSend" disabled style="flex:0 0 90px">Send</button></div>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script>
+"use strict";
+const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e", NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e", NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const ZERO = "0".repeat(64);
+const $ = id => document.getElementById(id);
+let send = null, rxBuf = "", streaming = false, baseline = null, last = null;
+const session = {readings: [], captures: []};
+let dumpLines = null, pendingPhoto = null;
+
+function log(s) { const el = $("log"); el.textContent += s + "\n"; if (el.textContent.length > 40000) el.textContent = el.textContent.slice(-30000); el.scrollTop = el.scrollHeight; }
+function setConnected(on, how) {
+  $("status").textContent = on ? "Connected (" + how + ")" : "Not connected";
+  $("status").className = "pill" + (on ? " ok" : "");
+  for (const id of ["btnRead", "btnStream", "btnBase", "btnCapture", "btnVerify", "btnSend", "btnCalMid", "btnCalLow", "btnCalR", "btnCalK"]) $(id).disabled = !on;
+  if (on) { tx("time " + Math.floor(Date.now() / 1000)); tx("info"); }
+}
+async function tx(line) { if (!send) return; log("> " + line); try { await send(line + "\n"); } catch (e) { log("send failed: " + e.message); } }
+function onChunk(text) {
+  rxBuf += text;
+  let i;
+  while ((i = rxBuf.indexOf("\n")) >= 0) { const line = rxBuf.slice(0, i).replace(/\r/g, "").trim(); rxBuf = rxBuf.slice(i + 1); if (line) onLine(line); }
+}
+function onLine(line) {
+  if (!line.startsWith("{")) { log(line); return; }
+  let o; try { o = JSON.parse(line); } catch (e) { log("bad json: " + line); return; }
+  if (o.rec) {                                   // a hash-chained record: live capture or part of a log dump
+    if (dumpLines) dumpLines.push(line); else onCapture(o);
+    return;
+  }
+  if (o.type === "reading") { onReading(o); return; }
+  if (o.type === "logend") { finishVerify(); return; }
+  log(line);
+}
+
+// ---------- transports ----------
+$("btnUsb").onclick = async () => {
+  if (!("serial" in navigator)) { alert("Web Serial needs Chrome or Edge on a computer."); return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({baudRate: 115200});
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const writer = port.writable.getWriter();
+    send = s => writer.write(enc.encode(s));
+    setTimeout(() => setConnected(true, "USB"), 1800);         // the ESP32 resets when the port opens
+    const reader = port.readable.getReader();
+    for (;;) { const {value, done} = await reader.read(); if (done) break; onChunk(dec.decode(value, {stream: true})); }
+  } catch (e) { log("USB: " + e.message); }
+  send = null; setConnected(false);
+};
+$("btnBle").onclick = async () => {
+  if (!navigator.bluetooth) { alert("Web Bluetooth needs Chrome on Android or on a computer. It does not work on iPhone."); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({filters: [{namePrefix: "AAHAR"}], optionalServices: [NUS]});
+    dev.addEventListener("gattserverdisconnected", () => { send = null; setConnected(false); });
+    const gatt = await dev.gatt.connect();
+    const svc = await gatt.getPrimaryService(NUS);
+    const rx = await svc.getCharacteristic(NUS_RX), txc = await svc.getCharacteristic(NUS_TX);
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    txc.addEventListener("characteristicvaluechanged", ev => onChunk(dec.decode(ev.target.value, {stream: true})));
+    await txc.startNotifications();
+    let chain = Promise.resolve();
+    send = s => { const b = enc.encode(s);                     // 20-byte writes, strictly in order
+      for (let i = 0; i < b.length; i += 20) { const part = b.slice(i, i + 20); chain = chain.then(() => rx.writeValue(part)); }
+      return chain; };
+    setConnected(true, "Bluetooth");
+  } catch (e) { log("Bluetooth: " + e.message); }
+};
+
+// ---------- readings ----------
+const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(v)) ? "--" : Number(v).toFixed(d);
+function onReading(o) {
+  last = o; o._t = Date.now();
+  session.readings.push(o);
+  $("vT").textContent = fmt(o.tempC, 1); $("vPh").textContent = fmt(o.ph, 2);
+  $("vMs").textContent = fmt(o.mScm25, 2); $("vR").textContent = fmt(o.r4, 1);
+  const f = $("flags"); f.hidden = !o.flags; f.textContent = o.flags || ""; f.className = "pill flag";
+  judge(o); draw();
+}
+function judge(o) {
+  const v = $("verdict");
+  if (!baseline) { v.textContent = "No baseline"; v.className = "pill"; $("dPh").innerHTML = "&nbsp;"; $("dMs").textContent = "mS/cm"; return; }
+  const dPh = (o.ph ?? NaN) - baseline.ph, dMs = ((o.mScm25 ?? NaN) / baseline.mScm25 - 1) * 100;
+  $("dPh").textContent = Number.isNaN(dPh) ? "" : (dPh >= 0 ? "+" : "") + dPh.toFixed(2) + " vs baseline";
+  $("dMs").textContent = "mS/cm" + (Number.isNaN(dMs) ? "" : "  " + (dMs >= 0 ? "+" : "") + dMs.toFixed(1) + " %");
+  const thPh = parseFloat($("thPh").value), thMs = parseFloat($("thMs").value);
+  const why = [];
+  if (-dPh >= thPh) why.push("pH down " + (-dPh).toFixed(2));
+  if (Math.abs(dMs) >= thMs) why.push("conductivity " + (dMs >= 0 ? "+" : "") + dMs.toFixed(0) + " %");
+  if (Number.isNaN(dPh) && Number.isNaN(dMs)) { v.textContent = "No usable signal"; v.className = "pill"; }
+  else if (why.length) { v.textContent = "Deviation: " + why.join(", "); v.className = "pill flag"; }
+  else { v.textContent = "Within range of baseline"; v.className = "pill ok"; }
+}
+$("btnRead").onclick = () => tx("read");
+$("btnStream").onclick = () => { streaming = !streaming; tx("stream " + (streaming ? 5 : 0)); $("btnStream").textContent = streaming ? "Stop live" : "Start live (5 s)"; };
+$("btnBase").onclick = () => {
+  if (!last || last.ph == null || last.mScm25 == null) { alert("Take a reading with pH and conductivity first."); return; }
+  baseline = {ph: last.ph, mScm25: last.mScm25, tempC: last.tempC, at: Date.now(), batch: $("inBatch").value};
+  try { localStorage.setItem("aahar_baseline", JSON.stringify(baseline)); } catch (e) {}
+  judge(last);
+};
+try { const b = JSON.parse(localStorage.getItem("aahar_baseline") || "null"); if (b && Date.now() - b.at < 72 * 3600e3) baseline = b; } catch (e) {}
+
+// ---------- capture + hash chain ----------
+async function sha256Hex(buf) { const d = await crypto.subtle.digest("SHA-256", buf); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+const clean = s => String(s).replace(/[^\w.\-]/g, "_").slice(0, 32) || "-";
+$("btnCapture").onclick = async () => {
+  const file = $("inPhoto").files[0];
+  pendingPhoto = null;
+  await tx("set vessel " + clean($("inVessel").value));
+  await tx("set batch " + clean($("inBatch").value));
+  await tx("set depth " + (parseInt($("inDepth").value, 10) || 0));
+  if (file) { const h = await sha256Hex(await file.arrayBuffer()); pendingPhoto = {name: file.name, sha256: h}; await tx("set photo " + h); }
+  await tx("capture");
+  $("inPhoto").value = "";
+};
+function onCapture(o) {
+  const r = o.rec; o._photo = pendingPhoto; pendingPhoto = null;
+  session.captures.push(o);
+  const tr = document.createElement("tr");
+  const cells = [r.seq, r.unix ? new Date(r.unix * 1000).toLocaleString() : "-", r.vessel, r.batch, r.depth_mm + " mm", fmt(r.tempC, 1), fmt(r.ph, 2), fmt(r.mScm25, 2),
+    r.photo_sha256 && r.photo_sha256 !== "-" ? r.photo_sha256.slice(0, 8) + "…" : "-", o.hash.slice(0, 12) + "…"];
+  cells.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i >= 4) td.className = "m"; tr.appendChild(td); });
+  $("recs").prepend(tr);
+  $("chainMsg").textContent = "Record " + r.seq + " stored. Hash " + o.hash.slice(0, 16) + "…";
+  onReading(Object.assign({type: "reading"}, r));
+}
+$("btnVerify").onclick = () => { dumpLines = []; $("chainMsg").textContent = "Reading the device log…"; tx("log dump"); };
+async function finishVerify() {
+  const lines = dumpLines || []; dumpLines = null;
+  let prev = ZERO, n = 0, bad = 0;
+  const enc = new TextEncoder();
+  for (const line of lines) {
+    n++;
+    const p = (line.split('"prev":"')[1] || "").slice(0, 64), h = (line.split('"hash":"')[1] || "").slice(0, 64);
+    const rec = line.slice(line.indexOf('"rec":') + 6, -1);       // exact text that the device hashed
+    if (p !== prev || await sha256Hex(enc.encode(p + rec)) !== h) { bad = n; break; }
+    prev = h;
+  }
+  $("chainMsg").textContent = bad ? "CHAIN BROKEN at record " + bad + " of " + lines.length : n + " records on the device, chain intact.";
+  $("chainMsg").style.color = bad ? "var(--flag)" : "var(--ok)";
+}
+$("btnExport").onclick = () => {
+  const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), baseline, session}, null, 1)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "aahar_session_" + Date.now() + ".json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// ---------- calibration + console ----------
+$("btnCalMid").onclick = () => confirm("Probe in buffer 1 and reading stable?") && tx("calph mid " + $("calMid").value);
+$("btnCalLow").onclick = () => confirm("Probe in buffer 2 and reading stable?") && tx("calph low " + $("calLow").value);
+$("btnCalR").onclick = () => confirm("Dummy cell connected in place of the pins?") && tx("calr " + $("calR").value);
+$("btnCalK").onclick = () => confirm("Pins and temperature sensor in the salt standard?") && tx("calk " + $("calK").value);
+$("btnSend").onclick = () => { const c = $("cmd").value.trim(); if (c) { tx(c); $("cmd").value = ""; } };
+$("cmd").addEventListener("keydown", e => { if (e.key === "Enter") $("btnSend").click(); });
+
+// ---------- chart ----------
+function draw() {
+  const c = $("chart"), g = c.getContext("2d"), W = c.width, H = c.height, pad = 34;
+  g.clearRect(0, 0, W, H);
+  const pts = session.readings.slice(-300);
+  if (pts.length < 2) return;
+  const t0 = pts[0]._t, t1 = pts[pts.length - 1]._t || t0 + 1;
+  const series = [["ph", "#4f9cf9", 0], ["mScm25", "#3dc9a8", 1]];
+  g.font = "11px ui-monospace,monospace";
+  for (const [key, col, side] of series) {
+    const vals = pts.map(p => p[key]).filter(v => v != null);
+    if (vals.length < 2) continue;
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
+    const m = (hi - lo) * 0.15; lo -= m; hi += m;
+    g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+    let started = false;
+    for (const p of pts) {
+      if (p[key] == null) continue;
+      const x = pad + (W - 2 * pad) * (p._t - t0) / Math.max(1, t1 - t0), y = H - 14 - (H - 28) * (p[key] - lo) / (hi - lo);
+      if (started) g.lineTo(x, y); else { g.moveTo(x, y); started = true; }
+    }
+    g.stroke();
+    g.fillStyle = col; g.textAlign = side ? "right" : "left";
+    g.fillText(hi.toFixed(2), side ? W - 4 : 4, 12); g.fillText(lo.toFixed(2), side ? W - 4 : 4, H - 4);
+  }
+}
+</script>
+</body>
+</html>
