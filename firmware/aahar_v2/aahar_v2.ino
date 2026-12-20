@@ -74,7 +74,7 @@ const int     N_FREQ = 5;
 const double  FREQS[N_FREQ] = {5000, 10000, 20000, 50000, 100000};
 
 const char* LOG_PATH = "/log.jsonl";
-const char* FW_VERSION = "aahar-v2-0.1";
+const char* FW_VERSION = "aahar-v2-0.2";
 
 #define NUS_SERVICE "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
 #define NUS_RX      "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -84,6 +84,7 @@ const char* FW_VERSION = "aahar-v2-0.1";
 // Small complex-number helper for the AD5933 calibration maths
 // ----------------------------------------------------------------------------
 struct Cx { double re; double im; };
+struct PulseResult { float r4, r2, iMa; bool rangeOk, contact; };
 static Cx cx(double r, double i) { Cx c; c.re = r; c.im = i; return c; }
 static Cx cxAdd(Cx a, Cx b) { return cx(a.re + b.re, a.im + b.im); }
 static Cx cxSub(Cx a, Cx b) { return cx(a.re - b.re, a.im - b.im); }
@@ -112,6 +113,9 @@ struct Cal {
 const uint32_t CAL_MAGIC = 0xAA4A0201;
 Cal cal;
 Preferences prefs;
+// Optional 3rd pH point (e.g. 9.18 buffer), stored in its own NVS keys so the Cal struct
+// above (and any calibration already saved in it) is unchanged. NAN = not calibrated.
+float phHighMv = NAN, phHighPh = NAN;
 
 void calDefaults() {
   memset(&cal, 0, sizeof(cal));
@@ -126,6 +130,8 @@ void calDefaults() {
 }
 void calLoad() {
   prefs.begin("aahar", false);
+  phHighMv = prefs.getFloat("phHiMv", NAN);
+  phHighPh = prefs.getFloat("phHiPh", NAN);
   if (prefs.getBytesLength("cal") == sizeof(cal)) {
     prefs.getBytes("cal", &cal, sizeof(cal));
     if (cal.magic == CAL_MAGIC) return;
@@ -295,8 +301,14 @@ float phFromMv(float mv, float tempC) {
   if (isnan(mv)) return NAN;
   float slope = (cal.phLowMv - cal.phMidMv) / (cal.phLowPh - cal.phMidPh);   // mV per pH at cal temp
   if (fabs(slope) < 1.0f) return NAN;
-  if (!isnan(tempC)) slope *= (tempC + 273.15f) / (cal.phCalTempC + 273.15f);   // Nernst slope scales with T(K)
-  return cal.phMidPh + (mv - cal.phMidMv) / slope;
+  float tScale = isnan(tempC) ? 1.0f : (tempC + 273.15f) / (cal.phCalTempC + 273.15f);   // Nernst slope scales with T(K)
+  float ph = cal.phMidPh + (mv - cal.phMidMv) / (slope * tScale);
+  // Two-segment calibration: above the mid point, use the mid->high slope if a high point exists.
+  if (ph > cal.phMidPh && !isnan(phHighMv) && !isnan(phHighPh) && phHighPh > cal.phMidPh + 0.5f) {
+    float slopeHi = (phHighMv - cal.phMidMv) / (phHighPh - cal.phMidPh);
+    if (fabs(slopeHi) >= 1.0f) ph = cal.phMidPh + (mv - cal.phMidMv) / (slopeHi * tScale);
+  }
+  return ph;
 }
 
 // ----------------------------------------------------------------------------
@@ -308,7 +320,6 @@ float phFromMv(float mv, float tempC) {
 //   the GPIO's own on-resistance (roughly 30-40 ohm), so the RAW r4 reads about 20 % low.
 //   The "calr" command (Test 2 in the guide) measures and removes this. Do it before use.
 // ----------------------------------------------------------------------------
-struct PulseResult { float r4, r2, iMa; bool rangeOk, contact; };
 
 void driveRest() { digitalWrite(PIN_DRV_A, LOW); digitalWrite(PIN_DRV_B, LOW); }
 
@@ -483,6 +494,7 @@ void doInfo() {
   s += ",\"kCell\":" + jnum(cal.kCell, 3) + ",\"rGain\":" + jnum(cal.rGain, 4);
   s += ",\"phMid\":[" + jnum(cal.phMidPh, 2) + "," + jnum(cal.phMidMv, 1) + "]";
   s += ",\"phLow\":[" + jnum(cal.phLowPh, 2) + "," + jnum(cal.phLowMv, 1) + "]";
+  s += ",\"phHigh\":" + (isnan(phHighMv) ? String("null") : "[" + jnum(phHighPh, 2) + "," + jnum(phHighMv, 1) + "]");
   s += ",\"phCalTempC\":" + jnum(cal.phCalTempC, 1);
   s += ",\"zCalValid\":" + String(cal.zCalValid);
   s += ",\"records\":" + String(seqNo) + ",\"lastHash\":\"" + lastHash + "\"";
@@ -492,7 +504,7 @@ void doInfo() {
 void doHelp() {
   emitMsg("help", "read | capture | info | stream <sec, 0=off> | time <unix_seconds> | "
           "set vessel <id> | set batch <id> | set depth <mm> | set photo <sha256 hex> | "
-          "calph mid <pH> | calph low <pH> | calr <true_ohms> | calk <mS/cm at 25C> | "
+          "calph mid <pH> | calph low <pH> | calph high <pH> | calr <true_ohms> | calk <mS/cm at 25C> | "
           "zmode <0|1> | calz lo <ohms> | calz hi <ohms> | "
           "log dump | log verify | log clear YES | cal reset YES");
 }
@@ -530,10 +542,19 @@ void handleCommand(String line) {
   else if (cmd == "calph") {
     float phv = a2.toFloat();
     float mv = readPhMv(), tC = readTempC();
-    if (isnan(mv) || phv <= 0) { emitMsg("error", "calph mid|low <pH>, needs ADS1115 + pH module"); return; }
+    if (isnan(mv) || phv <= 0) { emitMsg("error", "calph mid|low|high <pH>, needs ADS1115 + pH module"); return; }
+    if (a1l == "high") {             // optional 3rd point above the mid point (e.g. 9.18); do mid first
+      if (phv <= cal.phMidPh + 0.5f) { emitMsg("error", "calph high needs a pH above the mid point"); return; }
+      phHighMv = mv; phHighPh = phv;
+      prefs.putFloat("phHiMv", phHighMv); prefs.putFloat("phHiPh", phHighPh);
+      float slopeHi = (phHighMv - cal.phMidMv) / (phHighPh - cal.phMidPh);
+      emit(String("{\"type\":\"calph\",\"point\":\"high\",\"ph\":") + jnum(phv, 2) + ",\"mV\":" + jnum(mv, 1) +
+           ",\"slope_high_mV_per_pH\":" + jnum(slopeHi, 1) + "}");
+      return;
+    }
     if (a1l == "mid") { cal.phMidMv = mv; cal.phMidPh = phv; if (!isnan(tC)) cal.phCalTempC = tC; }
     else if (a1l == "low") { cal.phLowMv = mv; cal.phLowPh = phv; }
-    else { emitMsg("error", "calph mid|low <pH>"); return; }
+    else { emitMsg("error", "calph mid|low|high <pH>"); return; }
     calSave();
     float slope = (cal.phLowMv - cal.phMidMv) / (cal.phLowPh - cal.phMidPh);
     emit(String("{\"type\":\"calph\",\"point\":") + jstr(a1l) + ",\"ph\":" + jnum(phv, 2) + ",\"mV\":" + jnum(mv, 1) +
@@ -572,7 +593,11 @@ void handleCommand(String line) {
       emitMsg("ok", "log cleared");
     } else emitMsg("error", "log dump | log verify | log clear YES");
   }
-  else if (cmd == "cal" && a1l == "reset" && a2 == "YES") { calDefaults(); calSave(); emitMsg("ok", "calibration reset"); }
+  else if (cmd == "cal" && a1l == "reset" && a2 == "YES") {
+    calDefaults(); calSave();
+    phHighMv = NAN; phHighPh = NAN; prefs.remove("phHiMv"); prefs.remove("phHiPh");
+    emitMsg("ok", "calibration reset");
+  }
   else emitMsg("error", "unknown command, send help");
 }
 
