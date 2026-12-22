@@ -97,6 +97,10 @@ canvas{width:100%;height:190px;display:block;background:var(--sunk);border:1px s
       <button id="btnCalLow" disabled>Cal pH low</button>
     </div>
     <div class="row">
+      <div><label for="calHigh">Buffer 3 pH (optional)</label><input id="calHigh" type="number" value="9.18" step="0.01"></div>
+      <button id="btnCalHigh" disabled>Cal pH high</button>
+    </div>
+    <div class="row">
       <div><label for="calR">Dummy cell (Ω)</label><input id="calR" type="number" value="100" step="0.1"></div>
       <button id="btnCalR" disabled>Cal resistance</button>
     </div>
@@ -136,7 +140,7 @@ function log(s) { const el = $("log"); el.textContent += s + "\n"; if (el.textCo
 function setConnected(on, how) {
   $("status").textContent = on ? "Connected (" + how + ")" : "Not connected";
   $("status").className = "pill" + (on ? " ok" : "");
-  for (const id of ["btnRead", "btnStream", "btnBase", "btnCapture", "btnVerify", "btnSend", "btnCalMid", "btnCalLow", "btnCalR", "btnCalK"]) $(id).disabled = !on;
+  for (const id of ["btnRead", "btnStream", "btnBase", "btnCapture", "btnVerify", "btnSend", "btnCalMid", "btnCalLow", "btnCalHigh", "btnCalR", "btnCalK"]) $(id).disabled = !on;
   if (on) { tx("time " + Math.floor(Date.now() / 1000)); tx("info"); }
 }
 async function tx(line) { if (!send) return; log("> " + line); try { await send(line + "\n"); } catch (e) { log("send failed: " + e.message); } }
@@ -273,6 +277,7 @@ $("btnExport").onclick = () => {
 // ---------- calibration + console ----------
 $("btnCalMid").onclick = () => confirm("Probe in buffer 1 and reading stable?") && tx("calph mid " + $("calMid").value);
 $("btnCalLow").onclick = () => confirm("Probe in buffer 2 and reading stable?") && tx("calph low " + $("calLow").value);
+$("btnCalHigh").onclick = () => confirm("Probe in buffer 3 and reading stable?") && tx("calph high " + $("calHigh").value);
 $("btnCalR").onclick = () => confirm("Dummy cell connected in place of the pins?") && tx("calr " + $("calR").value);
 $("btnCalK").onclick = () => confirm("Pins and temperature sensor in the salt standard?") && tx("calk " + $("calK").value);
 $("btnSend").onclick = () => { const c = $("cmd").value.trim(); if (c) { tx(c); $("cmd").value = ""; } };

@@ -8,8 +8,8 @@ no lab (home ground truth); foods = khichdi, plain rice, dal/sambar.
 
 | Thing | Status |
 |---|---|
-| CAD (STEP + STL) | Generated and checked for size and solid validity. **Not test-printed.** Sensor hole sizes are nominal: measure the parts and edit `cad/aahar_cad.py`. `cad/print-these-ph12.3/` is the bench head resized for my 12.3 mm pH probe. |
-| Firmware | Logic tested against simulated hardware (readings, calibration, hash chain, tamper detection all pass). v0.2 adds an optional third pH calibration point. **Not yet run on a real ESP32.** |
+| CAD (STEP + STL) | Generated and checked for size and solid validity. **Not test-printed.** Sensor hole sizes are nominal: measure the parts and edit `cad/aahar_cad.py`. `cad/print-these-ph12.3/` is the bench head resized for my 12.3 mm pH probe (`python3 aahar_cad.py --ph-diameter 12.3 --out <folder>`). |
+| Firmware | Logic tested against simulated hardware (readings, calibration, hash chain, detection of an edited record all pass) and compiles with ESP32 core 3.x. v0.2 adds an optional third pH calibration point. **Not yet run on a real ESP32.** |
 | Python logger + analysis | Run end to end on simulated data. |
 | Browser app | Script syntax-checked; its hash-chain check agrees with the firmware and Python. **Never opened in a browser against a real probe.** |
 | The science | **Unproven.** Section 1 explains why the signal may be late or weak. Test 7 is the experiment that decides it. |
@@ -113,7 +113,7 @@ Handheld power (week 3): TP4056 USB-C (₹49, https://probots.co.in/tp4056-1a-li
 | 18–21 | Test 12 blind trial. Write up results honestly. Update site figures with real data. | – |
 
 If Test 7 shows no usable signal by day 10, stop building the handheld. The
-fallback is to keep temperature-history + pH + tamper-evident log as the product and drop
+fallback is to keep temperature-history + pH + hash-linked log as the product and drop
 the impedance claim.
 
 ## 5. Stage 1: bench rig, step by step
@@ -157,7 +157,7 @@ from 22 to 470 Ω. If 1000 Ω shows `adc_range`, note the usable upper limit.
 (about 920 m): roughly 97 °C, pass 96–98. Room: agree with another thermometer within 1 °C.
 
 **Test 4 – pH.** Mix buffers with distilled water. Probe in 6.86 → wait 2 min → `calph mid 6.86`.
-Rinse. Probe in 4.01 → `calph low 4.01`. Pass: 9.18 buffer reads within ±0.15; drift in 6.86
+Rinse. Probe in 4.01 → `calph low 4.01`. Optional third point: probe in 9.18 → `calph high 9.18`. Pass: 9.18 buffer reads within ±0.15; drift in 6.86
 over 10 min under 0.05; agreement with the pen meter within ±0.2 in three liquids (tap water,
 milk, diluted lemon juice). Recalibrate every test day. Store the probe in its cap with pH 4
 buffer or KCl storage solution, **never in distilled water**, never dry.
@@ -258,7 +258,7 @@ is for viewing in Onshape; the numbered STEP files import as editable solids.
 
 ## 10. Open issues and things to check
 
-1. **Compile and run the firmware on the real board.** It has only run against simulated hardware so far.
+1. **Run the firmware on the real board.** It compiles, but has only run against simulated hardware so far.
 2. **Confirm the ESP32 variant and phone.** The pin map and the phone app depend on them.
 3. **No native Android app yet.** The browser app covers Android over Bluetooth; a native app may come later.
 4. The 4-pin pulse method on ESP32 pins is reasoned from first principles and

@@ -1,8 +1,8 @@
 /*
-  AAHAR V2 probe firmware  (ESP32 / ESP32-S3, Arduino-ESP32 core 2.0.x or 3.x)
+  AAHAR V2 probe firmware  (ESP32 / ESP32-S3, Arduino-ESP32 core 3.x, not 4.0)
 
-  STATUS: written and desk-checked, NOT compiled or run on hardware. Expect to
-  fix small compile errors on first build (library/core version differences).
+  STATUS: compiles with core 3.x and its logic was tested against simulated
+  hardware. NOT yet run on a real ESP32.
 
   Measures, inside the food at the probe tip:
     1. Temperature          DS18B20 (1-Wire)

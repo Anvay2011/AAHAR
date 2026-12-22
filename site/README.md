@@ -40,25 +40,15 @@ vercel
 Accept the defaults — Vercel detects Next.js with no configuration. Or push the
 repo to GitHub and import it at vercel.com/new.
 
-## Before you deploy — things to change
+## Before you deploy
 
-1. **Contact address.** `app/page.tsx`, the `CONTACT` constant at the top. It is
-   still the placeholder `hello@aahar.in`, so every button and the footer are
-   currently dead links.
-2. **The kitchen photograph.** There are no image placeholders on the page —
-   an empty frame reads as unfinished, so the block is commented out in
-   `app/page.tsx` in the problem section instead. Put the file in
-   `public/media/`, uncomment that block, add `src="/media/kitchen.jpg"` to the
-   `MediaSlot`, and restore the `MediaSlot` import at the top of the file.
-   Founder portraits are the `.avatar` divs in the team section, currently
-   initials; swap in an `<img>` when you have them.
-3. **The 3D probe.** `components/ProbeViewer.tsx` builds the probe
+1. **Contact.** The buttons link to the GitHub repo (`REPO_URL` in
+   `lib/site.ts`). There is no contact email yet.
+2. **The 3D probe.** `components/ProbeViewer.tsx` builds the probe
    procedurally in three.js. It is a render of the intended design, not the
-   built prototype, and the figure says so in two places. When a real STL
-   exists, load it with `STLLoader` in place of the generated geometry and
-   change that caption — not before.
-4. **Favicon and social image.** Add `app/icon.png` (512×512) and
-   `app/opengraph-image.png` (1200×630). Next.js picks both up by filename.
+   built prototype, and the figure says so.
+3. **The auditor console** (`/console`) is a demo with simulated data. Its key
+   is shown on the page and is not real security.
 
 ## How it is put together
 
@@ -67,7 +57,9 @@ app/
   globals.css   design tokens and every component style, in one file
   layout.tsx    fonts (self-hosted) and page metadata
   page.tsx      all copy and all sections
-  fonts/        Archivo + IBM Plex Mono woff2, served from this repo
+  fonts/        Bricolage Grotesque, Inter Tight and JetBrains Mono, served from this repo
+  portal/       demo kitchen app, simulated data
+  console/      demo auditor console, simulated data
 components/
   ProbeViewer.tsx     FIG. 01 — the 3D probe, three.js, built procedurally.
                       Dynamically imported, paused off-screen, leans toward the
@@ -78,23 +70,20 @@ components/
   ProbeAnatomy.tsx    FIG. 03 — probe elevation with the sensing tip enlarged
   AppMock.tsx         FIG. 04 — paired app, example values, live link indicator
   Dashboard.tsx       FIG. 05 — kitchen dashboard, deterministic sparklines
-  ChainDiagram.tsx    FIG. 06 — how the tamper-evident log chains readings
+  ChainDiagram.tsx    FIG. 06 — how each reading is linked to the last
   ImpedancePlot.tsx   FIG. 07 — curves generated from fixed functions
   Reveal.tsx          scroll-into-view wrapper, adds .is-in (client)
   Counter.tsx         counts up once in view; final value server-rendered
   ScrollProgress.tsx  the accent bar under the nav (client)
   SmoothScroll.tsx    Lenis inertial scrolling (client)
   Icon.tsx            the line icons on the point cards
-  MediaSlot.tsx       image frame that looks intentional while empty
-  ProbeDrawing.tsx    unused — superseded by ProbeAnatomy
-  TipDetail.tsx       unused — superseded by ProbeAnatomy
 ```
 
 ### The design
 
-A dark instrument panel: oxidised steel-blue surfaces, one electrical-blue
-accent, green for in-range and amber for flagged, set in Archivo. Monospace is
-reserved strictly for measured values and units — never for labels or headings.
+Turmeric on graphite: warm neutral surfaces and one warm accent. Green, orange
+and red are kept for status. Headings are Bricolage Grotesque, body text is
+Inter Tight, and labels and values are JetBrains Mono.
 The page is dark only; there is no light theme and no toggle.
 
 Sections alternate between three tones — `--bg`, `--bg-sunk` and, once,

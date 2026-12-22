@@ -11,13 +11,15 @@
 | Quantity | Sensor | Notes |
 |---|---|---|
 | Conductivity | 4 stainless pins (tetrapolar), driven by the ESP32's own GPIO + ADC | Corrected to 25 °C. Compared against the same batch's own baseline, because recipe salt and water change it more than spoilage does |
-| pH | Glass pH probe → ADS1115 16-bit ADC | Two-point calibration. Glass is for bench tests only |
+| pH | Glass pH probe → ADS1115 16-bit ADC | Two-point calibration, optional third point. Glass is for bench tests only |
 | Temperature | DS18B20 at the tip | Also used for the conductivity correction |
 | Impedance spectrum (optional) | AD5933, 5–100 kHz | Upgrade path |
 
-## Tamper-evident log
+## Hash-linked log
 
-Every capture is stored as `hash = SHA-256(previous hash + record)`. Changing or deleting an old record breaks every hash after it. The firmware, the Python logger and the browser app all check the chain the same way.
+Every capture is stored as `hash = SHA-256(previous hash + record)`. Changing an old record, or deleting one from the middle, breaks every hash after it. The firmware, the Python logger and the browser app all check the chain the same way.
+
+What it does not catch yet: the newest records being removed, `log clear YES`, or someone rewriting the whole log and recalculating the hashes. There is no secret key, and the latest hash is not saved anywhere outside the device. Sending that hash to the laptop or a server after each capture would close most of this gap.
 
 ## Software
 

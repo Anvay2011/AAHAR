@@ -21,11 +21,11 @@ export async function POST(req: NextRequest) {
       const res = NextResponse.json({
         success: true,
         role: "auditor",
-        userName: "Verified Auditor / Investor",
+        userName: "Demo auditor",
         message: "Authentication successful",
       });
 
-      // Secure session cookie
+      // Demo session cookie: a fixed value, not real security
       res.cookies.set(AUTH_COOKIE_NAME, "verified_session_token_2026", {
         path: "/",
         httpOnly: false, // readable for client UI check
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { success: false, message: "Invalid authorization key. Use demo key: aahar-audit-2026" },
+      { success: false, message: "That key is not right." },
       { status: 401 }
     );
   } catch {

@@ -1,9 +1,6 @@
-/* Placeholders: change these two before the site goes public.
-   CONTACT: every "Request a pilot" / "Ask a question" button, the nav and the
-   footer use it. The address does not exist yet.
-   SITE_URL: the live address, used to build absolute share-image links. Until
+/* SITE_URL: the live address, used to build absolute share-image links. Until
    it is set, Vercel's own production URL is used, then localhost. */
-export const CONTACT = "hello@aahar.in";
+export const REPO_URL = "https://github.com/Anvay2011/AAHAR";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??

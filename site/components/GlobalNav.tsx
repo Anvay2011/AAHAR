@@ -4,7 +4,7 @@ import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AaharLogo from "./AaharLogo";
-import { CONTACT } from "@/lib/site";
+import { REPO_URL } from "@/lib/site";
 
 /* One nav for the whole site. The landing page passes its section anchors;
    the demo app pages get Overview / Kitchen portal / Auditor console.
@@ -38,7 +38,6 @@ export default function GlobalNav({ variant = "app", children }: GlobalNavProps)
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const links = variant === "landing" ? LANDING_LINKS : APP_LINKS;
-  const mailto = `mailto:${CONTACT}?subject=Pilot%20enquiry`;
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +83,7 @@ export default function GlobalNav({ variant = "app", children }: GlobalNavProps)
         <nav className="nav-links" aria-label="Main">
           {links.map(renderLink)}
         </nav>
-        <a className="btn btn--sm nav-cta" href={mailto}>Request a pilot</a>
+        <a className="btn btn--sm nav-cta" href={REPO_URL}>See the code</a>
         <button
           type="button"
           className="nav-menu-btn"
@@ -99,7 +98,7 @@ export default function GlobalNav({ variant = "app", children }: GlobalNavProps)
       <div id={menuId} className="nav-drawer" hidden={!open}>
         <nav className="wrap nav-drawer-links" aria-label="Main menu">
           {links.map(renderLink)}
-          <a className="btn nav-drawer-cta" href={mailto} onClick={close}>Request a pilot</a>
+          <a className="btn nav-drawer-cta" href={REPO_URL} onClick={close}>See the code</a>
         </nav>
       </div>
       {children}

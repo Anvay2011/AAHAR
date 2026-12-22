@@ -15,7 +15,7 @@ import GlobalNav from "@/components/GlobalNav";
 import Link from "next/link";
 
 /* Change this before deploying. */
-import { CONTACT } from "@/lib/site";
+import { REPO_URL } from "@/lib/site";
 
 const ALTERNATIVES = [
   { method: "Smell and sight", reads: "Surface odour", misses: "Masked by spices and reheating. No record." },
@@ -163,8 +163,8 @@ export default function Home() {
                 <h1 className="display">Spoilage begins <span className="hl">inside the vessel.</span></h1>
                 <p className="lede">
                   So that is where we measure. A food-grade probe reads impedance, pH and
-                  temperature at a depth the app picks, and files every reading where it cannot be
-                  quietly edited.
+                  temperature at a depth the app picks, and links every reading to the one before
+                  it, so an edited record shows.
                 </p>
                 <ul className="chips">
                   <li className="chip">Impedance</li>
@@ -172,12 +172,12 @@ export default function Home() {
                   <li className="chip">Temperature</li>
                 </ul>
                 <div className="cta-row">
-                  <a className="btn btn--lg" href={`mailto:${CONTACT}?subject=Pilot%20enquiry`}>
-                    Request a pilot
-                  </a>
-                  <Link className="btn btn--ghost btn--lg" href="/portal">
+                  <Link className="btn btn--lg" href="/portal">
                     Try the demo app &rarr;
                   </Link>
+                  <a className="btn btn--ghost btn--lg" href={REPO_URL}>
+                    See the code
+                  </a>
                 </div>
                 <div className="disclaimer">
                   <p className="fine">
@@ -259,21 +259,6 @@ export default function Home() {
               </div>
             </Reveal>
           </div>
-
-          {/* The kitchen photograph goes here. Put the file in public/media/
-              and put this block back, with src="/media/kitchen.jpg" added:
-
-          <div className="wrap" style={{ marginTop: "clamp(1.75rem, 3vw, var(--s6))" }}>
-            <Reveal>
-              <MediaSlot
-                caption="A midday-meal kitchen during service."
-                pending="Kitchen photograph"
-                hint="Wide shot, vessels at service"
-                ratio="21 / 9"
-              />
-            </Reveal>
-          </div>
-          */}
         </section>
 
         {/* ======================== ALTERNATIVES ======================== */}
@@ -496,8 +481,8 @@ export default function Home() {
 
             <Reveal className="grid3" stagger>
                 <div className="point">
-                  <div className="point-head"><Icon name="chain" /><b>Deleting is visible</b></div>
-                  <span>Remove one and every hash after it stops matching.</span>
+                  <div className="point-head"><Icon name="chain" /><b>Gaps are visible</b></div>
+                  <span>Remove one from the middle and every hash after it stops matching.</span>
                 </div>
                 <div className="point">
                   <div className="point-head"><Icon name="count" /><b>Skipping is visible</b></div>
@@ -732,11 +717,8 @@ export default function Home() {
                   laboratory plate counts. You keep the log. We get calibration data.
                 </p>
                 <div className="cta-row" style={{ marginTop: "var(--s5)" }}>
-                  <a className="btn btn--lg" href={`mailto:${CONTACT}?subject=Pilot%20enquiry`}>
-                    Request a pilot
-                  </a>
-                  <a className="btn btn--ghost btn--lg" href={`mailto:${CONTACT}?subject=AAHAR%20enquiry`}>
-                    Ask a question
+                  <a className="btn btn--lg" href={REPO_URL}>
+                    Follow the project on GitHub
                   </a>
                 </div>
                 <p className="fine" style={{ marginTop: "var(--s4)" }}>
@@ -764,7 +746,7 @@ export default function Home() {
               food is an untested hypothesis; bench validation is in progress.
             </p>
             <p className="fine">
-              Conrad Challenge 2026&ndash;27. <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+              Conrad Challenge 2026&ndash;27. <a href={REPO_URL}>Code on GitHub</a>
             </p>
           </div>
         </div>

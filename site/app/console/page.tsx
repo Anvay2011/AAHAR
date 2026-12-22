@@ -148,7 +148,7 @@ export default function AuditorConsolePage() {
             </div>
 
             <div className="auth-card-header">
-              <span className="auth-badge">Auditor console</span>
+              <span className="auth-badge">Auditor console demo</span>
               <h1>The numbers behind every status</h1>
               <p>
                 Raw readings, per-dish calibration and the hash-chained log, for judges, partners and auditors. This is a demo with simulated data: use the key below.

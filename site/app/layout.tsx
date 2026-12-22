@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "AAHAR — freshness measured inside the vessel",
   description:
-    "AAHAR is an insertable food-grade probe that reads impedance, pH and temperature at randomised depths inside cooked food, and writes every reading to a tamper-evident log.",
+    "AAHAR is an insertable food-grade probe that reads impedance, pH and temperature at randomised depths inside cooked food, and writes every reading to a hash-linked log.",
   openGraph: {
     title: "AAHAR — freshness measured inside the vessel",
     description:

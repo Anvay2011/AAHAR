@@ -1,5 +1,6 @@
 """
 AAHAR V2 - parametric CAD (CadQuery).  Run:  python3 aahar_cad.py
+For another pH probe:  python3 aahar_cad.py --ph-diameter 12.3 --out print-these-ph12.3
 Outputs STEP (import into Onshape) and STL (slice for the Bambu A1) into ./out
 
 EVERY sensor dimension below is a nominal value for the parts in the BOM.
@@ -12,6 +13,7 @@ Coordinate system of the probe shaft: Z along the shaft, tip face at Z=0,
 X across the 64 mm width, Y through the 18 mm thickness. Split plane is Y=0.
 Half A is Y>0 (graduations, screw heads). Half B is Y<0 (screw pilots).
 """
+import argparse
 import os
 import cadquery as cq
 
@@ -39,6 +41,13 @@ SHAFT_SHORT = 70.0             # bench head, same tip geometry
 HANDLE_INSERT = 40.0           # length of shaft that sits inside the handle
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ph-diameter", type=float, default=PH_D, help="measured pH probe diameter in mm")
+    parser.add_argument("--out", default=OUT, help="folder for the STEP and STL files")
+    args = parser.parse_args()
+    PH_D, OUT = args.ph_diameter, args.out
 
 
 def cyl(d, h, pnt, direction):
