@@ -60,7 +60,7 @@ Smell-type sensors only read what escapes from the surface, but spoilage starts 
 
 1. **Firmware:** Arduino IDE → Boards Manager → "esp32 by Espressif", version 3.x (4.0 does not work with this sketch yet). Install the OneWire, DallasTemperature and Adafruit ADS1X15 libraries. Open `firmware/aahar_v2/aahar_v2.ino` and upload. Serial Monitor at 115200 baud, send `info`.
 2. **Logger:** `cd logger && pip3 install -r requirements.txt`, then try `python3 aahar_logger.py --simulate --out data/sim.csv`.
-3. **App:** `cd app && python3 -m http.server 8000`, open http://localhost:8000 in Chrome and press **Connect USB**.
+3. **App:** open the [live app](https://anvay2011.github.io/AAHAR/app/) in Chrome and press **Connect USB** (it shows readings only with a probe connected). To run it from this repo instead: `cd app && python3 -m http.server 8000`, open http://localhost:8000 in Chrome and press **Connect USB**.
 
 Wiring, calibration and the test plan are in [`docs/BUILD_GUIDE.md`](docs/BUILD_GUIDE.md). How the parts fit together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Project history: [`docs/TIMELINE.md`](docs/TIMELINE.md).
 
