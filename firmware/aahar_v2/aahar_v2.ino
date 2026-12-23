@@ -251,7 +251,11 @@ bool logAppend(const String& recJson, String& hashOut) {
   return fsOk;
 }
 void logDump() {
-  if (!fsOk || !LittleFS.exists(LOG_PATH)) { emitMsg("info", "log empty"); return; }
+  if (!fsOk || !LittleFS.exists(LOG_PATH)) {
+    emitMsg("info", "log empty");
+    emit("{\"type\":\"logend\",\"count\":0}");     // the app waits for this line
+    return;
+  }
   File f = LittleFS.open(LOG_PATH, "r");
   int n = 0;
   while (f && f.available()) {

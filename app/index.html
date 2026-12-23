@@ -141,6 +141,7 @@ function setConnected(on, how) {
   $("status").textContent = on ? "Connected (" + how + ")" : "Not connected";
   $("status").className = "pill" + (on ? " ok" : "");
   for (const id of ["btnRead", "btnStream", "btnBase", "btnCapture", "btnVerify", "btnSend", "btnCalMid", "btnCalLow", "btnCalHigh", "btnCalR", "btnCalK"]) $(id).disabled = !on;
+  dumpLines = null;                              // a dump cut off by a disconnect must not swallow live captures
   if (on) { tx("time " + Math.floor(Date.now() / 1000)); tx("info"); }
 }
 async function tx(line) { if (!send) return; log("> " + line); try { await send(line + "\n"); } catch (e) { log("send failed: " + e.message); } }
@@ -158,6 +159,7 @@ function onLine(line) {
   }
   if (o.type === "reading") { onReading(o); return; }
   if (o.type === "logend") { finishVerify(); return; }
+  if (dumpLines && o.type === "info" && o.msg === "log empty") { finishVerify(); return; }   // older firmware sends no logend
   log(line);
 }
 
@@ -265,7 +267,7 @@ async function finishVerify() {
     if (p !== prev || await sha256Hex(enc.encode(p + rec)) !== h) { bad = n; break; }
     prev = h;
   }
-  $("chainMsg").textContent = bad ? "CHAIN BROKEN at record " + bad + " of " + lines.length : n + " records on the device, chain intact.";
+  $("chainMsg").textContent = !n ? "No records on the device yet." : bad ? "CHAIN BROKEN at record " + bad + " of " + lines.length : n + " records on the device, chain intact.";
   $("chainMsg").style.color = bad ? "var(--flag)" : "var(--ok)";
 }
 $("btnExport").onclick = () => {

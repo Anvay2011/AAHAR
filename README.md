@@ -50,7 +50,7 @@ Smell-type sensors only read what escapes from the surface, but spoilage starts 
 | `firmware/aahar_v2/` | ESP32 Arduino firmware |
 | `logger/` | Python logger and analysis/plotting (`aahar_logger.py`, `analyze.py`) |
 | `app/` | Browser app (Web Serial / Bluetooth) that reads the probe and checks the hash chain |
-| `cad/` | Parametric CAD script (`aahar_cad.py`) and STEP/STL files for the bench head and handheld probe; `print-these-ph12.3/` is the bench head sized for a 12.3 mm pH probe, made with `python3 aahar_cad.py --ph-diameter 12.3 --out <folder>` |
+| `cad/` | Parametric CAD script (`aahar_cad.py`) and STEP/STL files for the bench head and handheld probe; `print-these-ph12.3/` is the bench head sized for a 12.3 mm pH probe, made with `python3 aahar_cad.py --ph-diameter 12.3 --out <folder>` (first `pip install cadquery`) |
 | `tests/` | Test score sheet and sensory scoring scale |
 | `site/` | Project website (Next.js) |
 | `BOM.csv` | Parts list with Indian suppliers (about ₹9,900) |

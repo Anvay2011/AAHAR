@@ -35,7 +35,7 @@ const LABEL: Record<Vessel["state"], string> = { ok: "In range", flag: "Deviatio
 
 export default function Dashboard() {
   return (
-    <div className="dash" role="img" aria-label="Mock-up of the kitchen dashboard showing eight vessels in service. Six are in range, two are flagged for deviation, and one reading is due.">
+    <div className="dash" role="img" aria-label="Mock-up of the kitchen dashboard showing eight vessels in service. Five are in range, two are flagged for deviation, and one reading is due.">
       <div className="dash-head">
         <div className="dash-title">
           <b>Kitchen 02 — Bengaluru</b>

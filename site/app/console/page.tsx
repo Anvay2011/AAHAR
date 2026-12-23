@@ -96,6 +96,11 @@ export default function AuditorConsolePage() {
     return CALIBRATION_PROFILES.find((p) => p.dishKey === selectedDishKey) || CALIBRATION_PROFILES[0];
   }, [selectedDishKey]);
 
+  // Change from the dish's baseline to the latest reading
+  const latestImpedance = sensorPoints[sensorPoints.length - 1]?.impedanceRealKohm ?? activeProfile.baseImpedanceKohm;
+  const changePct = ((latestImpedance - activeProfile.baseImpedanceKohm) / activeProfile.baseImpedanceKohm) * 100;
+  const impedanceChange = `${changePct < 0 ? "−" : "+"}${Math.abs(changePct).toFixed(1)}%`;
+
   // Simulate new cryptographic probe block
   const handleSimulateNewBlock = () => {
     setIsMiningBlock(true);
@@ -383,7 +388,7 @@ export default function AuditorConsolePage() {
                         <span>Phase angle:</span> <strong>{sensorPoints[sensorPoints.length - 1]?.phaseAngleDeg}°</strong>
                       </div>
                       <div className="stat-pill">
-                        <span>Change:</span> <strong>−16.2%</strong>
+                        <span>Change:</span> <strong>{impedanceChange}</strong>
                       </div>
                     </div>
                   </div>
@@ -525,7 +530,7 @@ export default function AuditorConsolePage() {
 
                     <div className="telemetry-card-footer">
                       <div className="stat-pill">
-                        <span>At cooking:</span> <strong>76.4&nbsp;°C</strong>
+                        <span>At cooking:</span> <strong>{sensorPoints[0]?.tempCelsius}&nbsp;°C</strong>
                       </div>
                       <div className="stat-pill">
                         <span>Latest:</span> <strong>{sensorPoints[sensorPoints.length - 1]?.tempCelsius}&nbsp;°C</strong>

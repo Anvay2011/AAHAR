@@ -71,9 +71,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 6.35,
     criticalPhDrop: 0.85,
     optimalTempRange: [65, 85],
-    rSquaredFit: 0.942,
-    labPlateCorrelationDate: "2026-10-18",
-    sampleCount: 320,
   },
   {
     dishKey: "dal_fry",
@@ -83,9 +80,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 6.10,
     criticalPhDrop: 0.70,
     optimalTempRange: [60, 80],
-    rSquaredFit: 0.961,
-    labPlateCorrelationDate: "2026-10-24",
-    sampleCount: 410,
   },
   {
     dishKey: "jeera_rice",
@@ -95,9 +89,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 6.65,
     criticalPhDrop: 0.95,
     optimalTempRange: [65, 85],
-    rSquaredFit: 0.928,
-    labPlateCorrelationDate: "2026-10-12",
-    sampleCount: 285,
   },
   {
     dishKey: "sambar",
@@ -107,9 +98,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 5.45,
     criticalPhDrop: 0.55,
     optimalTempRange: [65, 80],
-    rSquaredFit: 0.954,
-    labPlateCorrelationDate: "2026-11-01",
-    sampleCount: 375,
   },
   {
     dishKey: "curd_rice",
@@ -119,9 +107,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 4.50,
     criticalPhDrop: 0.40,
     optimalTempRange: [4, 15],
-    rSquaredFit: 0.912,
-    labPlateCorrelationDate: "2026-10-29",
-    sampleCount: 195,
   },
   {
     dishKey: "paneer_masala",
@@ -131,9 +116,6 @@ export const CALIBRATION_PROFILES: CalibrationProfile[] = [
     basePh: 5.80,
     criticalPhDrop: 0.60,
     optimalTempRange: [65, 85],
-    rSquaredFit: 0.967,
-    labPlateCorrelationDate: "2026-10-20",
-    sampleCount: 240,
   },
 ];
 

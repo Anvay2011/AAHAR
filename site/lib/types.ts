@@ -55,9 +55,6 @@ export interface CalibrationProfile {
   basePh: number;
   criticalPhDrop: number;
   optimalTempRange: [number, number];
-  rSquaredFit: number;
-  labPlateCorrelationDate: string;
-  sampleCount: number;
 }
 
 export interface AuditBlock {
