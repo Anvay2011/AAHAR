@@ -11,7 +11,7 @@ The team has letters of intent for pilots from Tomorrow's Foundation, an NGO tha
 
 > **Status: Gen 2 lab prototype.** The logger runs end to end on simulated data. The firmware compiles and its logic passes tests against simulated hardware, but it has not run on a real ESP32 yet. The app has not been used with a real probe. The hardware has not been fully tested on real food yet, and the sensing idea is still being proven (see [Results](#results)). Do not use it to decide whether real food is safe to eat.
 
-▶️ **[Watch the 90-second pitch video](media/AAHAR_pitch_90s.mp4)**
+▶️ **[Watch the 90-second pitch video](https://youtu.be/u0RUA2iYxig)** ([file](media/AAHAR_pitch_90s.mp4))
 
 > Started in 2025. Published to GitHub in December 2026.
 
